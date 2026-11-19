@@ -21,10 +21,12 @@ package org.isoron.uhabits.core.ui
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.AppScope
+import org.isoron.uhabits.core.commands.ArchiveHabitsCommand
 import org.isoron.uhabits.core.commands.Command
 import org.isoron.uhabits.core.commands.CommandRunner
 import org.isoron.uhabits.core.commands.CreateRepetitionCommand
 import org.isoron.uhabits.core.commands.DeleteHabitsCommand
+import org.isoron.uhabits.core.commands.EditHabitCommand
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.NumericalHabitType
 import org.isoron.uhabits.core.preferences.Preferences
@@ -54,6 +56,15 @@ open class NotificationTray(
         if (command is DeleteHabitsCommand) {
             val (_, deleted) = command
             for (habit in deleted) cancel(habit)
+        }
+        if (command is ArchiveHabitsCommand) {
+            val (_, archived) = command
+            for (habit in archived) cancel(habit)
+        }
+        if (command is EditHabitCommand) {
+            val (habitList, habitId) = command
+            val habit = habitList.getById(habitId)
+            if (habit != null && !habit.hasReminder()) cancel(habit)
         }
     }
 
